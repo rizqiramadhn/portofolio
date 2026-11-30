@@ -4,7 +4,7 @@
  * 2) Paste its /exec URL into API_URL below.
  * The endpoint returns JSONP: callback({...});
  */
-const API_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_EXEC_URL_HERE";
+const API_URL = "https://script.google.com/macros/s/AKfycbwxAZ4pJdbiMzs5xpzajJO440iegjZ1Ik_mgM3jkO8w3Q3r65lP8v4ignP5REhycJDj/exec";
 const CLIENT_CACHE_KEY = "da_portfolio_payload_v1";
 const CLIENT_CACHE_MS = 5 * 60 * 1000;
 
