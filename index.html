@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9eee9">
+  <meta name="description" content="Portfolio Data Analyst">
+  <title>Data Analyst Portfolio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="site-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" id="siteBrand">DA<span>.</span></a>
+      <nav id="mainNav" class="main-nav" aria-label="Main navigation"></nav>
+      <div class="toolbar">
+        <button class="tool-button" id="langToggle" type="button" aria-label="Change language">EN</button>
+        <button class="tool-button theme-button" id="themeToggle" type="button" aria-label="Toggle theme"><span id="themeIcon">☾</span></button>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation">☰</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="home" class="hero section">
+        <div class="hero-copy">
+          <p class="eyebrow" id="heroEyebrow">DATA ANALYST PORTFOLIO</p>
+          <p class="hero-greeting" id="heroGreeting">Halo, saya</p>
+          <h1 id="heroName">John Doe<span>.</span></h1>
+          <h2 id="heroRole">Data Analyst</h2>
+          <p class="hero-summary" id="heroSummary"></p>
+          <div class="hero-actions">
+            <a class="button button-primary" id="heroPrimary" href="#projects">Lihat Proyek</a>
+            <a class="button button-soft" id="heroSecondary" href="#contact">Hubungi Saya</a>
+          </div>
+          <div class="hero-socials" id="heroSocials"></div>
+        </div>
+        <div class="hero-visual">
+          <div class="portrait-frame">
+            <img id="heroImage" src="" alt="Profile portrait">
+          </div>
+          <div class="floating-note"><span class="note-dot"></span><span id="heroNote">Turning data into decisions</span></div>
+          <div class="hero-orbit orbit-one"></div><div class="hero-orbit orbit-two"></div>
+        </div>
+      </section>
+
+      <section id="about" class="section">
+        <div class="section-heading"><p class="eyebrow" data-i18n="aboutEyebrow">KENALI SAYA</p><h2 data-i18n="aboutTitle">Tentang Saya</h2></div>
+        <div class="about-panel neumorph">
+          <div><p id="aboutText" class="about-text"></p><div id="aboutFacts" class="about-facts"></div></div>
+          <div class="about-side"><div class="mini-stat"><strong id="aboutStatValue">01</strong><span id="aboutStatLabel">Curiosity-led</span></div><p id="aboutQuote"></p></div>
+        </div>
+      </section>
+
+      <section id="skills" class="section">
+        <div class="section-heading"><p class="eyebrow" data-i18n="skillsEyebrow">KEAHLIAN</p><h2 data-i18n="skillsTitle">Tools & Skills</h2></div>
+        <div id="skillsGrid" class="skills-grid"></div>
+      </section>
+
+      <section id="projects" class="section">
+        <div class="section-heading section-heading-row"><div><p class="eyebrow" data-i18n="projectsEyebrow">KARYA PILIHAN</p><h2 data-i18n="projectsTitle">Proyek</h2></div><p class="section-intro" data-i18n="projectsIntro">Beberapa studi kasus untuk mengubah data menjadi insight yang dapat ditindaklanjuti.</p></div>
+        <div id="projectsGrid" class="projects-grid"></div>
+      </section>
+
+      <section id="experience" class="section">
+        <div class="section-heading"><p class="eyebrow" data-i18n="experienceEyebrow">PERJALANAN</p><h2 data-i18n="experienceTitle">Pengalaman</h2></div>
+        <div id="experienceList" class="timeline"></div>
+      </section>
+
+      <section id="education" class="section split-section">
+        <div><div class="section-heading"><p class="eyebrow" data-i18n="educationEyebrow">LATAR BELAKANG</p><h2 data-i18n="educationTitle">Pendidikan</h2></div><div id="educationList" class="stack-list"></div></div>
+        <div><div class="section-heading"><p class="eyebrow" data-i18n="certsEyebrow">PENGEMBANGAN DIRI</p><h2 data-i18n="certsTitle">Sertifikasi</h2></div><div id="certsList" class="stack-list"></div></div>
+      </section>
+
+      <section id="contact" class="section contact-section">
+        <div class="contact-panel neumorph">
+          <p class="eyebrow" data-i18n="contactEyebrow">MARI TERHUBUNG</p>
+          <h2 id="contactTitle">Punya proyek menarik?</h2>
+          <p id="contactText">Mari diskusikan bagaimana data dapat membantu bisnis Anda.</p>
+          <a id="contactEmail" class="button button-primary" href="mailto:hello@example.com">Kirim Email</a>
+          <div id="contactLinks" class="contact-links"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer"><span id="footerText">© 2026 Data Analyst Portfolio</span><a href="#home" data-i18n="backToTop">Kembali ke atas ↑</a></footer>
+    <div id="loadingState" class="loading-state"><span class="loader"></span><span data-i18n="loading">Memuat portfolio…</span></div>
+    <div id="errorState" class="error-state" hidden>Data belum dapat dimuat. Periksa URL Apps Script pada <code>app.js</code>.</div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
