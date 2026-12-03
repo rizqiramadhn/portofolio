@@ -1,10 +1,17 @@
 /*
- * Portfolio frontend
- * 1) Deploy Apps Script as Web App.
- * 2) Paste its /exec URL into API_URL below.
- * The endpoint returns JSONP: callback({...});
+ * WEB PORTO - Frontend
+ * Supports:
+ * - Indonesian / English
+ * - Google Drive image URLs
+ * - Google Sheets + Apps Script JSONP
+ * - Light / Dark theme
  */
+
+// PENTING:
+// Pertahankan URL Apps Script /exec milikmu yang sekarang.
+// Jangan menggantinya dengan placeholder jika sudah terisi.
 const API_URL = "https://script.google.com/macros/s/AKfycbzMPFwacGYKm2A-rty6d3onnV1A3idmDl4A3qlKTaF_iUzLesbdjxkh9aUT54B8IPY5/exec";
+
 const CLIENT_CACHE_KEY = "da_portfolio_payload_v1";
 const CLIENT_CACHE_MS = 5 * 60 * 1000;
 
@@ -17,15 +24,132 @@ const state = {
 const $ = (id) => document.getElementById(id);
 const isEn = () => state.lang === "en";
 
-const text = (obj, base, fallback = "") => {
-  if (!obj) return fallback;
-  const localized = obj[`${base}_${state.lang}`];
-  return localized !== undefined && localized !== ""
-    ? localized
-    : (obj[base] ?? fallback);
+
+// ==========================================
+// DEFAULT TRANSLATIONS
+// ==========================================
+
+const translations = {
+  id: {
+    heroEyebrow: "DATA ANALYST PORTFOLIO",
+    heroSummary: "Mengubah data menjadi insight yang bermakna.",
+    heroNote: "Mengubah data menjadi keputusan",
+
+    aboutEyebrow: "KENALI SAYA",
+    aboutTitle: "Tentang Saya",
+
+    skillsEyebrow: "KEAHLIAN",
+    skillsTitle: "Tools & Keahlian",
+
+    projectsEyebrow: "KARYA PILIHAN",
+    projectsTitle: "Proyek",
+    projectsIntro: "Beberapa studi kasus untuk mengubah data menjadi insight yang dapat ditindaklanjuti.",
+
+    experienceEyebrow: "PERJALANAN",
+    experienceTitle: "Pengalaman",
+
+    educationEyebrow: "LATAR BELAKANG",
+    educationTitle: "Pendidikan",
+
+    certsEyebrow: "PENGEMBANGAN DIRI",
+    certsTitle: "Sertifikasi",
+
+    contactEyebrow: "MARI TERHUBUNG",
+
+    backToTop: "Kembali ke atas ↑",
+    loading: "Memuat portfolio…",
+
+    heroGreeting: "Halo, saya",
+    heroPrimary: "Lihat Proyek",
+    heroSecondary: "Hubungi Saya",
+
+    contactTitle: "Punya proyek menarik?",
+    contactText: "Mari diskusikan bagaimana data dapat membantu bisnis Anda.",
+    contactEmail: "Kirim Email",
+
+    viewProject: "Lihat proyek",
+    viewCredential: "Lihat kredensial",
+    present: "Sekarang"
+  },
+
+  en: {
+    heroEyebrow: "DATA ANALYST PORTFOLIO",
+    heroSummary: "Turning data into meaningful insights.",
+    heroNote: "Turning data into decisions",
+
+    aboutEyebrow: "ABOUT ME",
+    aboutTitle: "About Me",
+
+    skillsEyebrow: "EXPERTISE",
+    skillsTitle: "Tools & Skills",
+
+    projectsEyebrow: "SELECTED WORK",
+    projectsTitle: "Projects",
+    projectsIntro: "A selection of case studies turning data into actionable insights.",
+
+    experienceEyebrow: "MY JOURNEY",
+    experienceTitle: "Experience",
+
+    educationEyebrow: "BACKGROUND",
+    educationTitle: "Education",
+
+    certsEyebrow: "PROFESSIONAL DEVELOPMENT",
+    certsTitle: "Certifications",
+
+    contactEyebrow: "LET'S CONNECT",
+
+    backToTop: "Back to top ↑",
+    loading: "Loading portfolio…",
+
+    heroGreeting: "Hello, I'm",
+    heroPrimary: "View Projects",
+    heroSecondary: "Contact Me",
+
+    contactTitle: "Have an interesting project?",
+    contactText: "Let's discuss how data can help your business.",
+    contactEmail: "Send an Email",
+
+    viewProject: "View project",
+    viewCredential: "View credential",
+    present: "Present"
+  }
 };
 
-const pick = (obj, base, fallback = "") => text(obj, base, fallback);
+
+// ==========================================
+// TEXT HELPERS
+// ==========================================
+
+function defaultText(key) {
+  return translations[state.lang]?.[key] ??
+    translations.id[key] ??
+    "";
+}
+
+function text(obj, base, fallback = "") {
+  if (!obj) return fallback;
+
+  const localized = obj[`${base}_${state.lang}`];
+
+  if (localized !== undefined && localized !== null && localized !== "") {
+    return localized;
+  }
+
+  // Untuk bahasa Indonesia, gunakan kolom dasar.
+  if (state.lang === "id" && obj[base] !== undefined && obj[base] !== "") {
+    return obj[base];
+  }
+
+  // Untuk bahasa Inggris, jangan otomatis menampilkan teks Indonesia.
+  if (state.lang === "en") {
+    return fallback;
+  }
+
+  return obj[base] ?? fallback;
+}
+
+const pick = (obj, base, fallback = "") =>
+  text(obj, base, fallback);
 
 const safeUrl = (url) =>
   /^https?:\/\//i.test(String(url || "")) ||
@@ -33,8 +157,37 @@ const safeUrl = (url) =>
     ? url
     : "#";
 
+const escapeHtml = (value) =>
+  String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+
+const active = (item) =>
+  item && (
+    item.is_active === true ||
+    String(item.is_active).toUpperCase() === "TRUE" ||
+    item.is_active === "" ||
+    item.is_active === undefined
+  );
+
+const list = (key) =>
+  (state.payload?.data?.[key] || [])
+    .filter(active)
+    .sort((a, b) =>
+      (Number(a.sort_order) || 0) -
+      (Number(b.sort_order) || 0)
+    );
+
+const setting = (key, fallback = "") =>
+  state.payload?.data?.Settings?.[key] ?? fallback;
+
+
 // ==========================================
-// GOOGLE DRIVE IMAGE URL CONVERTER
+// GOOGLE DRIVE IMAGE URL
 // ==========================================
 
 function imageUrl(url) {
@@ -72,34 +225,6 @@ function imageUrl(url) {
   }
 }
 
-const escapeHtml = (value) =>
-  String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
-
-const active = (item) =>
-  item && (
-    item.is_active === true ||
-    String(item.is_active).toUpperCase() === "TRUE" ||
-    item.is_active === "" ||
-    item.is_active === undefined
-  );
-
-const list = (key) =>
-  (state.payload?.data?.[key] || [])
-    .filter(active)
-    .sort((a, b) =>
-      (Number(a.sort_order) || 0) -
-      (Number(b.sort_order) || 0)
-    );
-
-const setting = (key, fallback = "") =>
-  state.payload?.data?.Settings?.[key] ?? fallback;
-
 
 // ==========================================
 // THEME
@@ -107,8 +232,14 @@ const setting = (key, fallback = "") =>
 
 function setTheme(theme) {
   state.theme = theme;
+
   document.documentElement.dataset.theme = theme;
-  $("themeIcon").textContent = theme === "dark" ? "☀" : "☾";
+
+  if ($("themeIcon")) {
+    $("themeIcon").textContent =
+      theme === "dark" ? "☀" : "☾";
+  }
+
   localStorage.setItem("portfolio_theme", theme);
 }
 
@@ -119,11 +250,19 @@ function setTheme(theme) {
 
 function setLanguage(lang) {
   state.lang = lang;
+
   document.documentElement.lang = lang;
-  $("langToggle").textContent = lang === "id" ? "EN" : "ID";
+
+  if ($("langToggle")) {
+    $("langToggle").textContent =
+      lang === "id" ? "EN" : "ID";
+  }
+
   localStorage.setItem("portfolio_lang", lang);
 
-  if (state.payload) renderPortfolio();
+  if (state.payload) {
+    renderPortfolio();
+  }
 }
 
 
@@ -186,11 +325,12 @@ async function loadData() {
       hasCachedData = true;
 
       renderPortfolio();
+
       $("loadingState").hidden = true;
     }
 
   } catch (error) {
-    console.warn("Cache portfolio tidak dapat dibaca:", error);
+    console.warn("Cache tidak dapat dibaca:", error);
   }
 
   if (!API_URL.startsWith("https://script.google.com/")) {
@@ -200,15 +340,12 @@ async function loadData() {
       $("errorState").hidden = false;
     }
 
-    console.error(
-      "API_URL belum diisi dengan URL Web App Google Apps Script."
-    );
-
+    console.error("API_URL belum dikonfigurasi.");
     return;
   }
 
   try {
-    // Selalu meminta data terbaru.
+    // Ambil data terbaru dari Apps Script.
     const payload = await jsonp(API_URL);
 
     if (!payload || !payload.success || !payload.data) {
@@ -237,11 +374,52 @@ async function loadData() {
       $("errorState").hidden = false;
     }
 
-    console.error(
-      "Gagal mengambil data portfolio terbaru:",
-      error
-    );
+    console.error("Gagal mengambil data:", error);
   }
+}
+
+
+// ==========================================
+// UI TEXT FROM GOOGLE SHEETS
+// ==========================================
+
+function getUiTexts() {
+  const rows = list("UI_Text");
+
+  const result = {};
+
+  rows.forEach(item => {
+    if (!item.key) return;
+
+    const key = String(item.key).trim();
+
+    const fallback = defaultText(key);
+
+    result[key] = text(
+      item,
+      "text",
+      fallback
+    );
+  });
+
+  return result;
+}
+
+function renderStaticTranslations() {
+  const ui = getUiTexts();
+
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+
+    const translated =
+      ui[key] !== undefined && ui[key] !== ""
+        ? ui[key]
+        : defaultText(key);
+
+    if (translated) {
+      el.textContent = translated;
+    }
+  });
 }
 
 
@@ -256,26 +434,17 @@ function renderPortfolio() {
   const about = (d.About || [])[0] || {};
   const contact = (d.Contact || [])[0] || {};
 
-  const ui = Object.fromEntries(
-    (d.UI_Text || []).map(x => [
-      x.key,
-      text(x, "text", x.text_id || x.text_en || "")
-    ])
-  );
-
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const key = el.dataset.i18n;
-    if (ui[key]) el.textContent = ui[key];
-  });
+  // Terjemahkan semua teks statis.
+  renderStaticTranslations();
 
   $("siteBrand").textContent =
     setting("site_name", "Data Analyst") + ".";
 
   $("heroEyebrow").textContent =
-    pick(hero, "eyebrow", "DATA ANALYST PORTFOLIO");
+    pick(hero, "eyebrow", defaultText("heroEyebrow"));
 
   $("heroGreeting").textContent =
-    pick(hero, "greeting", isEn() ? "Hello, I'm" : "Halo, saya");
+    pick(hero, "greeting", defaultText("heroGreeting"));
 
   $("heroName").innerHTML =
     `${escapeHtml(pick(hero, "name", "John Doe"))}<span>.</span>`;
@@ -284,19 +453,18 @@ function renderPortfolio() {
     pick(hero, "role", "Data Analyst");
 
   $("heroSummary").textContent =
-    pick(hero, "summary", "Turning data into meaningful insights.");
+    pick(hero, "summary", defaultText("heroSummary"));
 
   $("heroNote").textContent =
-    pick(hero, "tagline", "Turning data into decisions");
+    pick(hero, "tagline", defaultText("heroNote"));
 
-  // FOTO PROFIL HERO
+  // Hero image
   const profileImage = imageUrl(
     hero.image_url || setting("profile_image_url", "")
   );
 
   if (profileImage) {
     $("heroImage").src = profileImage;
-
     $("heroImage").alt =
       pick(hero, "name", "Profile") + " portrait";
 
@@ -310,26 +478,19 @@ function renderPortfolio() {
 
   setLink(
     $("heroPrimary"),
-    pick(
-      hero,
-      "primary_cta",
-      isEn() ? "View Projects" : "Lihat Proyek"
-    ),
+    pick(hero, "primary_cta", defaultText("heroPrimary")),
     hero.primary_link || "#projects"
   );
 
   setLink(
     $("heroSecondary"),
-    pick(
-      hero,
-      "secondary_cta",
-      isEn() ? "Contact Me" : "Hubungi Saya"
-    ),
+    pick(hero, "secondary_cta", defaultText("heroSecondary")),
     hero.secondary_link || "#contact"
   );
 
   $("heroSocials").innerHTML = socialLinks(hero);
 
+  // About
   $("aboutText").textContent =
     pick(about, "description", pick(about, "content", ""));
 
@@ -337,9 +498,12 @@ function renderPortfolio() {
     about.location,
     about.email,
     about.focus
-  ].filter(Boolean).map(v =>
-    `<span class="fact-pill">${escapeHtml(v)}</span>`
-  ).join("");
+  ]
+    .filter(Boolean)
+    .map(v =>
+      `<span class="fact-pill">${escapeHtml(v)}</span>`
+    )
+    .join("");
 
   $("aboutStatValue").textContent =
     about.stat_value || "01";
@@ -350,6 +514,7 @@ function renderPortfolio() {
   $("aboutQuote").textContent =
     pick(about, "quote", "");
 
+  // Other sections
   renderSkills(list("Skills"));
   renderProjects(list("Projects"));
   renderExperience(list("Experience"));
@@ -444,10 +609,10 @@ function renderNav(items) {
 
 function renderSkills(items) {
   $("skillsGrid").innerHTML = items.map(item => {
-    const iconUrl = imageUrl(item.icon);
+    const icon = imageUrl(item.icon);
 
-    const iconContent = iconUrl
-      ? `<img src="${escapeHtml(iconUrl)}" alt="" loading="lazy">`
+    const iconContent = icon
+      ? `<img src="${escapeHtml(icon)}" alt="" loading="lazy">`
       : escapeHtml((item.icon || item.name || "S").slice(0, 2));
 
     return `
@@ -492,7 +657,7 @@ function renderProjects(items) {
 
     const links = [
       item.project_url
-        ? `<a href="${escapeHtml(safeUrl(item.project_url))}" target="_blank" rel="noopener"> ${isEn() ? "View project" : "Lihat proyek"} ↗</a>`
+        ? `<a href="${escapeHtml(safeUrl(item.project_url))}" target="_blank" rel="noopener">${defaultText("viewProject")} ↗</a>`
         : "",
 
       item.github_url
@@ -545,7 +710,7 @@ function renderExperience(items) {
 
       <div class="timeline-date">
         ${escapeHtml(item.start_date || "")} –
-        ${escapeHtml(item.end_date || (isEn() ? "Present" : "Sekarang"))}
+        ${escapeHtml(item.end_date || defaultText("present"))}
       </div>
 
       <div>
@@ -582,7 +747,7 @@ function renderStack(id, items, type) {
     const detail = pick(item, "description", "");
 
     const link = item.credential_url
-      ? `<p><a href="${escapeHtml(safeUrl(item.credential_url))}" target="_blank" rel="noopener">${isEn() ? "View credential" : "Lihat kredensial"} ↗</a></p>`
+      ? `<p><a href="${escapeHtml(safeUrl(item.credential_url))}" target="_blank" rel="noopener">${defaultText("viewCredential")} ↗</a></p>`
       : "";
 
     return `
@@ -610,24 +775,16 @@ function renderStack(id, items, type) {
 
 function renderContact(item) {
   $("contactTitle").textContent =
-    pick(
-      item,
-      "title",
-      isEn() ? "Have an interesting project?" : "Punya proyek menarik?"
-    );
+    pick(item, "title", defaultText("contactTitle"));
 
   $("contactText").textContent =
-    pick(
-      item,
-      "description",
-      isEn() ? "Let's talk about data." : "Mari diskusikan data."
-    );
+    pick(item, "description", defaultText("contactText"));
 
   const email = item.email || setting("email", "");
 
   setLink(
     $("contactEmail"),
-    isEn() ? "Send an Email" : "Kirim Email",
+    defaultText("contactEmail"),
     email ? "mailto:" + email : "#"
   );
 
@@ -639,8 +796,8 @@ function renderContact(item) {
 
   $("contactLinks").innerHTML = links
     .filter(x => x[1])
-    .map(([n, u]) =>
-      `<a href="${escapeHtml(safeUrl(u))}" target="_blank" rel="noopener">${n} ↗</a>`
+    .map(([name, url]) =>
+      `<a href="${escapeHtml(safeUrl(url))}" target="_blank" rel="noopener">${name} ↗</a>`
     )
     .join("");
 }
@@ -650,17 +807,17 @@ function renderContact(item) {
 // EVENT LISTENERS
 // ==========================================
 
-$("langToggle").addEventListener("click", () =>
-  setLanguage(isEn() ? "id" : "en")
-);
+$("langToggle").addEventListener("click", () => {
+  setLanguage(isEn() ? "id" : "en");
+});
 
-$("themeToggle").addEventListener("click", () =>
-  setTheme(state.theme === "dark" ? "light" : "dark")
-);
+$("themeToggle").addEventListener("click", () => {
+  setTheme(state.theme === "dark" ? "light" : "dark");
+});
 
-$("menuToggle").addEventListener("click", () =>
-  $("mainNav").classList.toggle("open")
-);
+$("menuToggle").addEventListener("click", () => {
+  $("mainNav").classList.toggle("open");
+});
 
 $("mainNav").addEventListener("click", e => {
   if (e.target.closest("a")) {
