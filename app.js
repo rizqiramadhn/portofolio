@@ -1,4 +1,3 @@
-
 /*
  * WEB PORTO - Frontend
  * Supports:
@@ -447,9 +446,8 @@ function renderPortfolio() {
   $("heroGreeting").textContent =
     pick(hero, "greeting", defaultText("heroGreeting"));
 
-  // Nama orang tidak diterjemahkan.
   $("heroName").innerHTML =
-    `${escapeHtml(hero.name || "Rizqi")}<span>.</span>`;
+    `${escapeHtml(pick(hero, "name", "John Doe"))}<span>.</span>`;
 
   $("heroRole").textContent =
     pick(hero, "role", "Data Analyst");
@@ -468,7 +466,7 @@ function renderPortfolio() {
   if (profileImage) {
     $("heroImage").src = profileImage;
     $("heroImage").alt =
-      (hero.name || "Profile") + " portrait";
+      pick(hero, "name", "Profile") + " portrait";
 
     $("heroImage").onerror = () => {
       console.error("Foto profil gagal dimuat:", profileImage);
@@ -657,26 +655,18 @@ function renderProjects(items) {
       .map(x => x.trim())
       .filter(Boolean);
 
-    // Link utama proyek.
-    const projectUrl = /^https?:\/\//i.test(String(item.project_url || "").trim())
-      ? String(item.project_url).trim()
-      : "";
-
     const links = [
-      projectUrl
-        ? `<a href="${escapeHtml(projectUrl)}" target="_blank" rel="noopener noreferrer">${defaultText("viewProject")} ↗</a>`
+      item.project_url
+        ? `<a href="${escapeHtml(safeUrl(item.project_url))}" target="_blank" rel="noopener">${defaultText("viewProject")} ↗</a>`
         : "",
 
       item.github_url
-        ? `<a href="${escapeHtml(safeUrl(item.github_url))}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>`
+        ? `<a href="${escapeHtml(safeUrl(item.github_url))}" target="_blank" rel="noopener">GitHub ↗</a>`
         : ""
     ].join("");
 
     return `
-      <article
-        class="project-card"
-        ${projectUrl ? `role="link" tabindex="0" data-project-url="${escapeHtml(projectUrl)}" aria-label="Lihat proyek ${escapeHtml(pick(item, "title", "Project"))}"` : ""}
-      >
+      <article class="project-card">
 
         ${image}
 
@@ -833,30 +823,6 @@ $("mainNav").addEventListener("click", e => {
   if (e.target.closest("a")) {
     $("mainNav").classList.remove("open");
   }
-});
-
-
-// Klik area kartu proyek untuk membuka project_url.
-// Link GitHub dan link lain di dalam kartu tetap berfungsi sendiri.
-$("projectsGrid").addEventListener("click", e => {
-  // Jangan mengambil alih klik pada tautan di dalam kartu.
-  if (e.target.closest("a, button")) return;
-
-  const card = e.target.closest(".project-card[data-project-url]");
-  if (!card) return;
-
-  window.open(card.dataset.projectUrl, "_blank", "noopener,noreferrer");
-});
-
-$("projectsGrid").addEventListener("keydown", e => {
-  if (e.key !== "Enter") return;
-  if (e.target.closest("a, button")) return;
-
-  const card = e.target.closest(".project-card[data-project-url]");
-  if (!card || e.target !== card) return;
-
-  e.preventDefault();
-  window.open(card.dataset.projectUrl, "_blank", "noopener,noreferrer");
 });
 
 
