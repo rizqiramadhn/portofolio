@@ -447,7 +447,7 @@ function renderPortfolio() {
     pick(hero, "greeting", defaultText("heroGreeting"));
 
   $("heroName").innerHTML =
-    `${escapeHtml(pick(hero, "name", "John Doe"))}<span>.</span>`;
+    `${escapeHtml(pick(hero, "name", "Rizqi"))}<span>.</span>`;
 
   $("heroRole").textContent =
     pick(hero, "role", "Data Analyst");
