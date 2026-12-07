@@ -314,6 +314,10 @@ function jsonp(url) {
 async function loadData() {
   let hasCachedData = false;
 
+  // Pastikan indikator loading selalu memiliki akhir yang jelas.
+  $("loadingState").hidden = false;
+  $("errorState").hidden = true;
+
   // Tampilkan cache terlebih dahulu.
   try {
     const cached = JSON.parse(
@@ -354,13 +358,17 @@ async function loadData() {
 
     state.payload = payload;
 
-    sessionStorage.setItem(
-      CLIENT_CACHE_KEY,
-      JSON.stringify({
-        savedAt: Date.now(),
-        payload
-      })
-    );
+    try {
+      sessionStorage.setItem(
+        CLIENT_CACHE_KEY,
+        JSON.stringify({
+          savedAt: Date.now(),
+          payload
+        })
+      );
+    } catch (cacheError) {
+      console.warn("Cache browser tidak dapat disimpan:", cacheError);
+    }
 
     renderPortfolio();
 
@@ -368,13 +376,19 @@ async function loadData() {
     $("errorState").hidden = true;
 
   } catch (error) {
-    $("loadingState").hidden = true;
-
     if (!hasCachedData) {
+      $("errorState").textContent =
+        "Data belum dapat dimuat. " +
+        (error && error.message ? error.message : "Periksa koneksi dan URL Apps Script.");
       $("errorState").hidden = false;
+    } else {
+      console.warn("Data terbaru gagal dimuat; menampilkan cache:", error);
     }
 
     console.error("Gagal mengambil data:", error);
+  } finally {
+    // Tidak membiarkan tulisan Memuat portfolio… tampil selamanya.
+    $("loadingState").hidden = true;
   }
 }
 
@@ -519,17 +533,17 @@ function renderPortfolio() {
   renderProjects(list("Projects"));
   renderExperience(list("Experience"));
 
-  renderStack(
-    "educationList",
-    list("Education"),
-    "education"
-  );
+  const educationItems = list("Education");
+  const certificationItems = list("Certifications");
 
-  renderStack(
-    "certsList",
-    list("Certifications"),
-    "cert"
-  );
+  renderStack("educationList", educationItems, "education");
+  renderStack("certsList", certificationItems, "cert");
+
+  // Sembunyikan kolom beserta judulnya jika tidak ada baris aktif.
+  $("educationColumn").hidden = educationItems.length === 0;
+  $("certificationColumn").hidden = certificationItems.length === 0;
+  $("education").hidden =
+    educationItems.length === 0 && certificationItems.length === 0;
 
   renderNav(list("Navigation"));
   renderContact(contact);
@@ -597,7 +611,11 @@ function renderNav(items) {
         label: x[1]
       }));
 
-  $("mainNav").innerHTML = links.map(x =>
+  const visibleLinks = links.filter(x =>
+    !(x.id.replace(/^#/, "") === "education" && $("education").hidden)
+  );
+
+  $("mainNav").innerHTML = visibleLinks.map(x =>
     `<a href="#${escapeHtml(String(x.id).replace(/^#/, ""))}">${escapeHtml(x.label)}</a>`
   ).join("");
 }
@@ -613,7 +631,7 @@ function renderSkills(items) {
 
     const iconContent = icon
       ? `<img src="${escapeHtml(icon)}" alt="" loading="lazy">`
-      : escapeHtml((item.icon || item.name || "S").slice(0, 2));
+      : escapeHtml((item.icon || item.skill_name || item.name || "S").slice(0, 2));
 
     return `
       <article class="skill-card">
@@ -621,7 +639,9 @@ function renderSkills(items) {
           ${iconContent}
         </div>
 
-        <h3>${escapeHtml(pick(item, "name", "Skill"))}</h3>
+        <h3>${escapeHtml(
+          pick(item, "skill_name", pick(item, "name", "Skill"))
+        )}</h3>
 
         <p>${escapeHtml(pick(item, "category", ""))}</p>
       </article>
@@ -665,9 +685,15 @@ function renderProjects(items) {
         : ""
     ].join("");
 
+    const cardUrl = safeUrl(item.project_url || item.github_url || "");
+    const cardLink = cardUrl !== "#"
+      ? `<a class="project-card-hitarea" href="${escapeHtml(cardUrl)}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHtml(defaultText("viewProject") + ": " + pick(item, "title", "Project"))}"></a>`
+      : "";
+
     return `
       <article class="project-card">
 
+        ${cardLink}
         ${image}
 
         <div class="project-body">
