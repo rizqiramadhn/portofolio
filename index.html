@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="index.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="site-shell">
@@ -71,17 +71,11 @@
 
       <section id="education" class="section split-section">
         <div id="educationColumn">
-          <div class="section-heading">
-            <p class="eyebrow" data-i18n="educationEyebrow">LATAR BELAKANG</p>
-            <h2 data-i18n="educationTitle">Pendidikan</h2>
-          </div>
+          <div class="section-heading"><p class="eyebrow" data-i18n="educationEyebrow">LATAR BELAKANG</p><h2 data-i18n="educationTitle">Pendidikan</h2></div>
           <div id="educationList" class="stack-list"></div>
         </div>
-        <div id="certificationsColumn">
-          <div class="section-heading">
-            <p class="eyebrow" data-i18n="certsEyebrow">PENGEMBANGAN DIRI</p>
-            <h2 data-i18n="certsTitle">Sertifikasi</h2>
-          </div>
+        <div id="certificationColumn">
+          <div class="section-heading"><p class="eyebrow" data-i18n="certsEyebrow">PENGEMBANGAN DIRI</p><h2 data-i18n="certsTitle">Sertifikasi</h2></div>
           <div id="certsList" class="stack-list"></div>
         </div>
       </section>
@@ -101,6 +95,6 @@
     <div id="loadingState" class="loading-state"><span class="loader"></span><span data-i18n="loading">Memuat portfolio…</span></div>
     <div id="errorState" class="error-state" hidden>Data belum dapat dimuat. Periksa URL Apps Script pada <code>app.js</code>.</div>
   </div>
-  <script src="index.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
