@@ -5,3 +5,21 @@
 @media(max-width:850px){.site-shell{padding:0 22px}.main-nav{gap:15px}.main-nav a{font-size:.74rem}.hero{gap:25px}.skills-grid{grid-template-columns:repeat(2,1fr)}.timeline-card{grid-template-columns:140px 1fr}.about-panel{gap:25px}.about-side{padding-left:25px}}
 @media(max-width:650px){.site-shell{padding:0 19px}.topbar{height:72px}.menu-toggle{display:block}.main-nav{display:none;position:absolute;top:65px;left:0;right:0;padding:18px;background:var(--surface);box-shadow:var(--shadow-out);border-radius:18px;flex-direction:column;align-items:stretch}.main-nav.open{display:flex}.main-nav a{padding:8px 5px;font-size:.86rem}.hero{grid-template-columns:1fr;padding-top:42px;gap:12px;min-height:auto}.hero h1{letter-spacing:-2.5px}.hero-visual{min-height:350px;order:-1}.portrait-frame{width:220px}.hero-orbit{width:280px;height:280px}.orbit-two{width:330px;height:330px}.floating-note{bottom:28px;left:3%}.section{padding:60px 0}.section-heading-row{display:block}.section-intro{margin-top:15px}.about-panel{grid-template-columns:1fr;padding:25px;gap:22px}.about-side{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}.projects-grid,.split-section{grid-template-columns:1fr}.project-image{height:190px}.timeline-card{grid-template-columns:1fr;gap:10px;padding:23px}.contact-panel{padding:43px 22px}.footer{flex-direction:column}.skills-grid{gap:13px}.skill-card{padding:18px;min-height:120px}}
 
+
+/* Perbaikan visibilitas section dan kartu proyek */
+[hidden] { display: none !important; }
+.project-card { position: relative; }
+.project-card-hitarea {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.project-card .project-links {
+  position: relative;
+  z-index: 2;
+}
+.project-card-hitarea:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 4px;
+}
