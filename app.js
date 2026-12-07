@@ -633,17 +633,30 @@ function renderSkills(items) {
       ? `<img src="${escapeHtml(icon)}" alt="" loading="lazy">`
       : escapeHtml((item.icon || item.skill_name || item.name || "S").slice(0, 2));
 
+    // Mengikuti nama kolom pada sheet Skills:
+    // category_id / category_en, description_id / description_en.
+    // skill_name tidak memiliki kolom terjemahan, sehingga tetap sama di ID dan EN.
+    const skillName = isEn()
+      ? (item.skill_name_en || item.skill_name || item.name || "Skill")
+      : (item.skill_name || item.name || "Skill");
+
+    const category = isEn()
+      ? (item.category_en || item.category_id || "")
+      : (item.category_id || item.category || "");
+
+    const description = isEn()
+      ? (item.description_en || item.description_id || "")
+      : (item.description_id || item.description || "");
+
     return `
       <article class="skill-card">
         <div class="skill-icon">
           ${iconContent}
         </div>
 
-        <h3>${escapeHtml(
-          pick(item, "skill_name", pick(item, "name", "Skill"))
-        )}</h3>
-
-        <p>${escapeHtml(pick(item, "category", ""))}</p>
+        <h3>${escapeHtml(skillName)}</h3>
+        <p class="skill-category">${escapeHtml(category)}</p>
+        ${description ? `<p class="skill-description">${escapeHtml(description)}</p>` : ""}
       </article>
     `;
   }).join("");
