@@ -23,3 +23,8 @@
   outline: 3px solid var(--accent-strong);
   outline-offset: 4px;
 }
+
+
+/* Teks kategori dan deskripsi pada kartu Skills */
+.skill-card .skill-category{font-size:.76rem;font-weight:700;color:var(--accent-strong);margin:0 0 8px;line-height:1.45}
+.skill-card .skill-description{font-size:.78rem;color:var(--muted);margin:0;line-height:1.6}
