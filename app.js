@@ -31,7 +31,7 @@ const isEn = () => state.lang === "en";
 
 const translations = {
   id: {
-    heroEyebrow: "DATA ANALYST PORTFOLIO",
+    heroEyebrow: "",
     heroSummary: "Mengubah data menjadi insight yang bermakna.",
     heroNote: "Mengubah data menjadi keputusan",
 
