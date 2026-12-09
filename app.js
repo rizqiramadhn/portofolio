@@ -73,7 +73,7 @@ const translations = {
   },
 
   en: {
-    heroEyebrow: "DATA ANALYST PORTFOLIO",
+    heroEyebrow: "",
     heroSummary: "Turning data into meaningful insights.",
     heroNote: "Turning data into decisions",
 
