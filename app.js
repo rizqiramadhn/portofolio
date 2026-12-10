@@ -10,7 +10,7 @@
 // PENTING:
 // Pertahankan URL Apps Script /exec milikmu yang sekarang.
 // Jangan menggantinya dengan placeholder jika sudah terisi.
-const API_URL = "https://script.google.com/macros/s/AKfycbzMPFwacGYKm2A-rty6d3onnV1A3idmDl4A3qlKTaF_iUzLesbdjxkh9aUT54B8IPY5/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbz8-e3_iuZP9nCKRlkMCUL307gxn-fSIYpUfajoR0Qe1grMu20scILlr0hCjv1n4m4s/exec";
 
 // Naikkan versi key agar cache frontend versi lama tidak digunakan.
 const CLIENT_CACHE_KEY = "da_portfolio_payload_v2";
