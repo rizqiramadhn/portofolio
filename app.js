@@ -504,15 +504,19 @@ function renderPortfolio() {
     pick(hero, "role", "Data Analyst")
   );
 
-  $("heroSummary").textContent =
-    pick(hero, "summary", defaultText("heroSummary"));
-
-  // TAGLINE: langsung baca tagline_id / tagline_en.
-  $("heroNote").textContent = pickHeroLocalized(
+  // TAGLINE UTAMA: tagline_id / tagline_en ditampilkan pada teks
+  // deskripsi utama Hero (contoh: "Mengubah data menjadi insight yang bermakna.").
+  // Jangan membaca field summary lama karena sumber kontennya sekarang adalah
+  // kolom tagline_id dan tagline_en di sheet Hero.
+  $("heroSummary").textContent = pickHeroLocalized(
     hero,
     "tagline",
-    defaultText("heroNote")
+    pick(hero, "summary", defaultText("heroSummary"))
   );
+
+  // Catatan mengambang tetap memakai terjemahan UI default tersendiri;
+  // tidak menggunakan kolom tagline agar teks tagline tidak tertukar/duplikat.
+  $("heroNote").textContent = defaultText("heroNote");
 
   // Hero image
   const profileImage = imageUrl(
