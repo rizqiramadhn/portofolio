@@ -12,8 +12,9 @@
 // Jangan menggantinya dengan placeholder jika sudah terisi.
 const API_URL = "https://script.google.com/macros/s/AKfycbzMPFwacGYKm2A-rty6d3onnV1A3idmDl4A3qlKTaF_iUzLesbdjxkh9aUT54B8IPY5/exec";
 
-const CLIENT_CACHE_KEY = "da_portfolio_payload_v1";
-const CLIENT_CACHE_MS = 5 * 60 * 1000;
+// Naikkan versi key agar cache frontend versi lama tidak digunakan.
+const CLIENT_CACHE_KEY = "da_portfolio_payload_v2";
+const CLIENT_CACHE_MS = 60 * 1000;
 
 const state = {
   lang: localStorage.getItem("portfolio_lang") || "id",
@@ -129,23 +130,29 @@ function defaultText(key) {
 function text(obj, base, fallback = "") {
   if (!obj) return fallback;
 
+  const hasValue = value =>
+    value !== undefined &&
+    value !== null &&
+    String(value).trim() !== "";
+
+  // Contoh: profession_id / profession_en, tagline_id / tagline_en.
   const localized = obj[`${base}_${state.lang}`];
 
-  if (localized !== undefined && localized !== null && localized !== "") {
-    return localized;
+  if (hasValue(localized)) {
+    return String(localized).trim();
   }
 
-  // Untuk bahasa Indonesia, gunakan kolom dasar.
-  if (state.lang === "id" && obj[base] !== undefined && obj[base] !== "") {
-    return obj[base];
+  // Kolom dasar tetap didukung untuk kompatibilitas data lama.
+  if (state.lang === "id" && hasValue(obj[base])) {
+    return String(obj[base]).trim();
   }
 
-  // Untuk bahasa Inggris, jangan otomatis menampilkan teks Indonesia.
+  // Bahasa Inggris tidak mengambil teks Indonesia secara otomatis.
   if (state.lang === "en") {
     return fallback;
   }
 
-  return obj[base] ?? fallback;
+  return hasValue(obj[base]) ? String(obj[base]).trim() : fallback;
 }
 
 const pick = (obj, base, fallback = "") =>
@@ -463,12 +470,20 @@ function renderPortfolio() {
   $("heroName").innerHTML =
     `${escapeHtml(pick(hero, "name", "Rizqi"))}<span>.</span>`;
 
+  // PROFESSION: gunakan kolom bilingual baru terlebih dahulu.
+  // Fallback ke kolom role lama untuk menjaga kompatibilitas.
+  const professionFallback = isEn()
+    ? pick(hero, "role", "Data Analyst")
+    : pick(hero, "role", "Data Analyst");
+
   $("heroRole").textContent =
-    pick(hero, "role", "Data Analyst");
+    pick(hero, "profession", professionFallback);
 
   $("heroSummary").textContent =
     pick(hero, "summary", defaultText("heroSummary"));
 
+  // TAGLINE: gunakan tagline_id / tagline_en sesuai bahasa aktif.
+  // Fallback ke kolom tagline lama, lalu default translation.
   $("heroNote").textContent =
     pick(hero, "tagline", defaultText("heroNote"));
 
