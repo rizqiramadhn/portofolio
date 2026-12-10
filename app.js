@@ -158,6 +158,33 @@ function text(obj, base, fallback = "") {
 const pick = (obj, base, fallback = "") =>
   text(obj, base, fallback);
 
+// Baca field bilingual Hero secara eksplisit dan toleran terhadap
+// variasi kapitalisasi/spasi pada nama header dari Google Sheets.
+function pickHeroLocalized(hero, field, fallback = "") {
+  if (!hero || typeof hero !== "object") return fallback;
+
+  const wanted = `${field}_${state.lang}`.toLowerCase();
+  const key = Object.keys(hero).find(
+    name => String(name).trim().toLowerCase() === wanted
+  );
+  const value = key ? hero[key] : "";
+
+  if (value !== undefined && value !== null && String(value).trim() !== "") {
+    return String(value).trim();
+  }
+
+  // Kompatibilitas dengan kolom lama.
+  const legacyKey = Object.keys(hero).find(
+    name => String(name).trim().toLowerCase() === field.toLowerCase()
+  );
+  const legacyValue = legacyKey ? hero[legacyKey] : "";
+  if (state.lang === "id" && legacyValue !== undefined && legacyValue !== null && String(legacyValue).trim() !== "") {
+    return String(legacyValue).trim();
+  }
+
+  return fallback;
+}
+
 const safeUrl = (url) =>
   /^https?:\/\//i.test(String(url || "")) ||
   /^mailto:/i.test(String(url || ""))
@@ -357,7 +384,7 @@ async function loadData() {
 
   try {
     // Ambil data terbaru dari Apps Script.
-    const payload = await jsonp(API_URL);
+    const payload = await jsonp(`${API_URL}${API_URL.includes("?") ? "&" : "?"}refresh=1`);
 
     if (!payload || !payload.success || !payload.data) {
       throw new Error("API returned an invalid response");
@@ -470,22 +497,22 @@ function renderPortfolio() {
   $("heroName").innerHTML =
     `${escapeHtml(pick(hero, "name", "Rizqi"))}<span>.</span>`;
 
-  // PROFESSION: gunakan kolom bilingual baru terlebih dahulu.
-  // Fallback ke kolom role lama untuk menjaga kompatibilitas.
-  const professionFallback = isEn()
-    ? pick(hero, "role", "Data Analyst")
-    : pick(hero, "role", "Data Analyst");
-
-  $("heroRole").textContent =
-    pick(hero, "profession", professionFallback);
+  // PROFESSION: langsung baca profession_id / profession_en.
+  $("heroRole").textContent = pickHeroLocalized(
+    hero,
+    "profession",
+    pick(hero, "role", "Data Analyst")
+  );
 
   $("heroSummary").textContent =
     pick(hero, "summary", defaultText("heroSummary"));
 
-  // TAGLINE: gunakan tagline_id / tagline_en sesuai bahasa aktif.
-  // Fallback ke kolom tagline lama, lalu default translation.
-  $("heroNote").textContent =
-    pick(hero, "tagline", defaultText("heroNote"));
+  // TAGLINE: langsung baca tagline_id / tagline_en.
+  $("heroNote").textContent = pickHeroLocalized(
+    hero,
+    "tagline",
+    defaultText("heroNote")
+  );
 
   // Hero image
   const profileImage = imageUrl(
